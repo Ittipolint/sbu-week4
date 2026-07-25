@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+	<meta charset="utf-8">
+	<!-- หมายเหตุ: ห้ามใส่ device-guard ในหน้านี้ (device-guard ของหน้าอื่นเด้งผู้ใช้ PC มาที่นี่ — ถ้าใส่ซ้ำจะวนไม่รู้จบ) -->
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#E8452C">
+	<meta name="robots" content="noindex">
+	<meta name="description" content="อิ่มดี — สแกน QR เพื่อสั่งอาหารบนมือถือ อร่อยถึงบ้าน ส่งไวใน 30 นาที">
+	<title>อิ่มดี — สแกนเพื่อสั่งอาหารบนมือถือ</title>
+	<link rel="shortcut icon" type="image/x-icon" href="assets/images/favicon.png">
+
+	<style>
+	/* ========== อิ่มดี (IMDEE) — Desktop QR Landing ========== */
+	/* self-contained, no external CDN. ธีมส้มแดง #E8452C, ฟอนต์ Prompt (fallback ระบบ) */
+	:root{
+		--brand:#E8452C;
+		--brand-dark:#C6351E;
+		--brand-deep:#9E2712;
+		--amber:#FF9E3D;
+		--ink:#2A211B;
+		--muted:#8A7E76;
+		--line:#F0E4DC;
+		--card:#FFFFFF;
+		--radius:26px;
+		--shadow:0 30px 70px -30px rgba(158,39,18,.45), 0 12px 28px -18px rgba(42,33,27,.25);
+		--font:'Prompt','Leelawadee UI','Segoe UI','Sarabun',Tahoma,-apple-system,sans-serif;
+	}
+	*{box-sizing:border-box;margin:0;padding:0}
+	html,body{height:100%}
+	body{
+		font-family:var(--font);
+		color:var(--ink);
+		background:
+			radial-gradient(1200px 700px at 88% -10%, rgba(255,158,61,.28), transparent 60%),
+			radial-gradient(900px 700px at -5% 110%, rgba(232,69,44,.22), transparent 55%),
+			linear-gradient(160deg,#FFF9F5 0%,#FFF1E9 45%,#FFE7DC 100%);
+		min-height:100vh;
+		display:flex;
+		flex-direction:column;
+		align-items:center;
+		justify-content:center;
+		padding:32px 20px;
+		position:relative;
+		overflow-x:hidden;
+		-webkit-font-smoothing:antialiased;
+	}
+	/* จุดตกแต่งลอยพื้นหลัง */
+	.blob{position:fixed;border-radius:50%;filter:blur(6px);opacity:.5;pointer-events:none;z-index:0}
+	.blob.b1{width:120px;height:120px;top:8%;left:7%;background:radial-gradient(circle at 30% 30%,#FFC98A,#FF9E3D);opacity:.35}
+	.blob.b2{width:70px;height:70px;bottom:12%;right:9%;background:radial-gradient(circle at 30% 30%,#FF7A5C,#E8452C);opacity:.28}
+	.blob.b3{width:46px;height:46px;top:16%;right:16%;background:#FFD9A0;opacity:.4;filter:blur(2px)}
+
+	/* ===== การ์ดหลัก ===== */
+	.wrap{
+		position:relative;z-index:2;width:100%;max-width:1000px;
+		background:var(--card);
+		border-radius:var(--radius);
+		box-shadow:var(--shadow);
+		border:1px solid rgba(255,255,255,.7);
+		overflow:hidden;
+		display:grid;
+		grid-template-columns:1.15fr .95fr;
+	}
+
+	/* ---- แผงซ้าย: แบรนด์ + เนื้อหา ---- */
+	.left{padding:48px 46px 44px}
+	.brand{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+	.logo-mark{
+		width:56px;height:56px;border-radius:16px;flex:none;
+		background:linear-gradient(145deg,#FF7A3D,var(--brand) 55%,var(--brand-dark));
+		display:flex;align-items:center;justify-content:center;
+		box-shadow:0 10px 22px -8px rgba(232,69,44,.6);
+	}
+	.logo-mark svg{width:34px;height:34px}
+	.brand-name{font-size:26px;font-weight:700;letter-spacing:.2px;line-height:1}
+	.brand-name small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:2px;margin-top:5px}
+
+	.pill{
+		display:inline-flex;align-items:center;gap:7px;
+		background:#FFF0E9;color:var(--brand-dark);
+		font-size:12.5px;font-weight:600;
+		padding:7px 14px;border-radius:999px;margin-bottom:18px;
+		border:1px solid #FFDDCF;
+	}
+	.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(232,69,44,.16)}
+
+	h1{font-size:34px;line-height:1.22;font-weight:700;letter-spacing:.1px;margin-bottom:14px}
+	h1 .hl{color:var(--brand)}
+	.lead{font-size:15.5px;line-height:1.7;color:#6B615A;max-width:430px;margin-bottom:26px}
+
+	.feats{display:flex;flex-direction:column;gap:13px;margin-bottom:30px}
+	.feat{display:flex;align-items:center;gap:12px;font-size:14.5px;color:#4A423C;font-weight:500}
+	.feat .fi{
+		width:32px;height:32px;border-radius:10px;flex:none;
+		background:#FFF3EC;color:var(--brand);
+		display:flex;align-items:center;justify-content:center;
+	}
+	.feat .fi svg{width:17px;height:17px}
+
+	.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+	.btn{
+		display:inline-flex;align-items:center;justify-content:center;gap:9px;
+		font-family:inherit;font-size:15px;font-weight:600;
+		padding:14px 24px;border-radius:14px;border:0;cursor:pointer;
+		text-decoration:none;transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+	}
+	.btn-primary{
+		background:linear-gradient(135deg,var(--brand),var(--brand-dark));
+		color:#fff;box-shadow:0 14px 26px -12px rgba(232,69,44,.75);
+	}
+	.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 34px -14px rgba(232,69,44,.8)}
+	.btn-primary svg{width:18px;height:18px}
+	.hint{font-size:12.5px;color:var(--muted);margin-top:14px;display:flex;align-items:center;gap:7px}
+	.hint svg{width:15px;height:15px;flex:none;color:var(--brand)}
+
+	/* ---- แผงขวา: กล่อง QR ---- */
+	.right{
+		padding:44px 40px;
+		background:
+			radial-gradient(600px 400px at 50% -20%, rgba(255,158,61,.20), transparent 60%),
+			linear-gradient(165deg,#FFF6F1,#FFEDE3);
+		border-left:1px solid var(--line);
+		display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+	}
+	.right .r-title{font-size:16px;font-weight:600;margin-bottom:4px}
+	.right .r-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+
+	.qr-frame{
+		position:relative;background:#fff;border-radius:22px;padding:20px;
+		box-shadow:0 22px 44px -22px rgba(42,33,27,.4);border:1px solid #F3E7DF;
+	}
+	#qrbox{width:220px;height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px}
+	#qrbox img,#qrbox canvas,#qrbox svg{display:block;width:220px !important;height:220px !important}
+	#qrbox .qr-fallback{font-size:12px;color:var(--muted);word-break:break-all;padding:8px}
+	/* มุมกรอบสไตล์สแกนเนอร์ */
+	.qr-frame::before,.qr-frame::after,
+	.qr-corner::before,.qr-corner::after{content:"";position:absolute;width:24px;height:24px;border:3px solid var(--brand);border-radius:4px}
+	.qr-frame::before{top:9px;left:9px;border-right:0;border-bottom:0}
+	.qr-frame::after{top:9px;right:9px;border-left:0;border-bottom:0}
+	.qr-corner::before{bottom:9px;left:9px;border-right:0;border-top:0}
+	.qr-corner::after{bottom:9px;right:9px;border-left:0;border-top:0}
+
+	.qr-url{
+		margin-top:18px;font-size:12.5px;color:#6B615A;
+		background:#fff;border:1px dashed #E7D6CC;border-radius:10px;
+		padding:9px 14px;max-width:270px;word-break:break-all;line-height:1.5;
+	}
+	.qr-url b{color:var(--brand-dark);font-weight:600}
+	.scan-note{margin-top:16px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+	.scan-note svg{width:16px;height:16px;color:var(--brand)}
+
+	/* ===== แถบพาร์ตเนอร์ / footer ===== */
+	.partner{
+		position:relative;z-index:2;width:100%;max-width:1000px;margin-top:20px;
+		display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+		background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.8);
+		backdrop-filter:blur(6px);
+		border-radius:18px;padding:16px 22px;
+	}
+	.partner .p-label{font-size:13px;color:var(--muted);font-weight:500}
+	.partner .p-links{display:flex;gap:10px;flex-wrap:wrap}
+	.plink{
+		display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+		font-size:13.5px;font-weight:600;color:var(--ink);
+		background:#fff;border:1px solid var(--line);
+		padding:9px 16px;border-radius:11px;transition:border-color .2s,color .2s,transform .15s;
+	}
+	.plink:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px)}
+	.plink svg{width:16px;height:16px;color:var(--brand)}
+
+	.copy{position:relative;z-index:2;margin-top:18px;font-size:12px;color:var(--muted);text-align:center}
+
+	/* ===== responsive ===== */
+	@media (max-width:860px){
+		.wrap{grid-template-columns:1fr;max-width:520px}
+		.left{padding:38px 30px 30px;text-align:center}
+		.brand{justify-content:center}
+		.lead{margin-left:auto;margin-right:auto}
+		.feats{align-items:center}
+		.feat{justify-content:flex-start;width:max-content;max-width:100%}
+		.actions{justify-content:center}
+		.hint{justify-content:center}
+		.right{border-left:0;border-top:1px solid var(--line);padding:34px 26px 40px}
+		h1{font-size:29px}
+		.partner{max-width:520px;justify-content:center;text-align:center}
+	}
+	@media (max-width:420px){
+		body{padding:16px 12px}
+		.left{padding:30px 22px 24px}
+		h1{font-size:25px}
+		#qrbox,#qrbox img,#qrbox canvas,#qrbox svg{width:190px !important;height:190px !important}
+		.qr-frame{padding:16px}
+	}
+	@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+	</style>
+</head>
+<body>
+	<div class="blob b1"></div>
+	<div class="blob b2"></div>
+	<div class="blob b3"></div>
+
+	<main class="wrap">
+		<!-- แผงซ้าย -->
+		<section class="left">
+			<div class="brand">
+				<span class="logo-mark" aria-hidden="true">
+					<!-- ไอคอนชามอาหารมีไอน้ำ (inline SVG, self-contained) -->
+					<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M9 25c0-.55.45-1 1-1h28c.55 0 1 .45 1 1 0 6.9-4.66 12.7-11 14.45V41a2 2 0 0 1-2 2H22a2 2 0 0 1-2-2v-1.55C13.66 37.7 9 31.9 9 25Z" fill="#fff"/>
+						<path d="M6 25.5h36" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+						<path d="M18 8c-1.6 1.6-1.6 3.4 0 5s1.6 3.4 0 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+						<path d="M24 6c-1.6 1.6-1.6 3.4 0 5s1.6 3.4 0 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+						<path d="M30 8c-1.6 1.6-1.6 3.4 0 5s1.6 3.4 0 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+					</svg>
+				</span>
+				<span class="brand-name">อิ่มดี<small>IMDEE • FOOD DELIVERY</small></span>
+			</div>
+
+			<span class="pill"><span class="dot"></span> คุณกำลังใช้งานบนคอมพิวเตอร์</span>
+
+			<h1>สแกนเพื่อสั่งอาหาร<br><span class="hl">บนมือถือ</span>ของคุณ</h1>
+			<p class="lead">
+				ประสบการณ์สั่งอาหารอิ่มดีออกแบบมาเพื่อมือถือโดยเฉพาะ
+				เปิดกล้องแล้วสแกน QR ทางขวา เพื่อเลือกร้าน สั่งอาหาร และติดตามไรเดอร์ได้ทันที
+			</p>
+
+			<div class="feats">
+				<div class="feat">
+					<span class="fi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 10.59 3.3 3.3-1.42 1.42L11 13.4V6h2v6.59Z"/></svg></span>
+					อร่อยถึงบ้าน ส่งไวภายใน 30 นาที
+				</div>
+				<div class="feat">
+					<span class="fi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.6 2 4 5.6 4 10c0 5.2 7 11.6 7.3 11.9.4.3 1 .3 1.4 0C13 21.6 20 15.2 20 10c0-4.4-3.6-8-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg></span>
+					ติดตามสถานะออเดอร์แบบเรียลไทม์
+				</div>
+				<div class="feat">
+					<span class="fi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 3 5v6c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11V5l-9-4Zm-1 15-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z"/></svg></span>
+					ชำระเงินปลอดภัย หลายช่องทาง
+				</div>
+			</div>
+
+			<div class="actions">
+				<a class="btn btn-primary" href="index.html?desktop=1">
+					<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-6v2h2v2H8v-2h2v-2H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2v8h14V7H5Z"/></svg>
+					ดำเนินการต่อบนคอมพิวเตอร์
+				</a>
+			</div>
+			<p class="hint">
+				<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z"/></svg>
+				แนะนำให้ใช้บนมือถือเพื่อประสบการณ์ที่ดีที่สุด
+			</p>
+		</section>
+
+		<!-- แผงขวา: QR -->
+		<aside class="right">
+			<div class="r-title">สแกน QR Code นี้</div>
+			<div class="r-sub">ด้วยกล้องมือถือหรือแอปสแกน</div>
+
+			<div class="qr-frame">
+				<span class="qr-corner"></span>
+				<div id="qrbox"><span class="qr-fallback" id="qrFallback">กำลังสร้าง QR…</span></div>
+			</div>
+
+			<div class="qr-url">เปิดที่ <b id="appUrl">—</b></div>
+
+			<div class="scan-note">
+				<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h4v4H7V2Zm6 0h4v4h-4V2ZM7 8h4v4H7V8Zm6 0h2v2h-2V8Zm4 0h1v4h-4v-2h3V8ZM3 3h2v2H3V3Zm0 16h2v2H3v-2ZM19 3h2v2h-2V3Zm0 16h2v2h-2v-2ZM7 14h2v2H7v-2Zm4 0h2v2h-2v-2Zm4 4h2v2h-2v-2Zm-8 0h2v2H7v-2Z"/></svg>
+				เปิดกล้องแล้วเล็งไปที่รหัส
+			</div>
+		</aside>
+	</main>
+
+	<!-- แถบสำหรับพาร์ตเนอร์ -->
+	<div class="partner">
+		<span class="p-label">สำหรับพาร์ตเนอร์อิ่มดี</span>
+		<div class="p-links">
+			<a class="plink" href="merchant/">
+				<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16l-1 5H5L4 4Zm1 7h14v8a1 1 0 0 1-1 1h-4v-5h-4v5H6a1 1 0 0 1-1-1v-8Z"/></svg>
+				เข้าสู่ระบบร้านค้า
+			</a>
+			<a class="plink" href="admin/">
+				<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.8 9.7 8 11 4.2-1.3 8-6 8-11V5l-8-3Zm0 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm0 6.5c2 0 4 1 4 2.6V17H8v-.9c0-1.6 2-2.6 4-2.6Z"/></svg>
+				ผู้ดูแลระบบ
+			</a>
+		</div>
+	</div>
+
+	<p class="copy">© <span id="yr">2026</span> อิ่มดี (IMDEE) — อร่อยถึงบ้าน ส่งไวใน 30 นาที</p>
+
+	<!-- vendor QR (ในเครื่อง) -->
+	<script src="assets/vendor/qrcode/qrcode.min.js"></script>
+	<!-- core lib (ในเครื่อง) — ใช้ IMDEE.base เป็นตัวช่วยได้ -->
+	<script src="assets/js/imdee-core.js?v=3"></script>
+	<script>
+	(function(){
+		// ปีปัจจุบันใน footer
+		try{ document.getElementById('yr').textContent = new Date().getFullYear(); }catch(e){}
+
+		// ---- คำนวณ URL ของหน้าแอปมือถือ ----
+		// ตัด "desktop.html" (และ query/hash) ออกจาก path ปัจจุบัน → เหลือโฟลเดอร์แอป (เช่น /week4/)
+		var base = location.pathname.replace(/[^\/]*$/, '');
+		// ใช้ IMDEE.base ถ้ามีและตรงกับ path จริง (รองรับ deploy ใต้ /week4/)
+		if (window.IMDEE && IMDEE.base && location.pathname.indexOf(IMDEE.base) === 0) {
+			base = IMDEE.base;
+		}
+		if (base.charAt(base.length - 1) !== '/') base += '/';
+		var appUrl = location.origin + base; // URL เต็มที่สแกนแล้วเปิดหน้าแอปมือถือจริง
+
+		// แสดง URL แบบสั้น (ตัด protocol ออกให้อ่านง่าย)
+		var pretty = appUrl.replace(/^https?:\/\//, '');
+		document.getElementById('appUrl').textContent = pretty;
+
+		// ---- สร้าง QR จริง ----
+		var box = document.getElementById('qrbox');
+		var fb = document.getElementById('qrFallback');
+		try {
+			if (typeof QRCode === 'undefined') throw new Error('QRCode not loaded');
+			if (fb) fb.remove();
+			box.innerHTML = '';
+			new QRCode(box, {
+				text: appUrl,
+				width: 220,
+				height: 220,
+				colorDark: '#2A211B',
+				colorLight: '#ffffff',
+				correctLevel: (QRCode.CorrectLevel ? QRCode.CorrectLevel.M : 0)
+			});
+		} catch (e) {
+			// fallback: ถ้าสร้าง QR ไม่ได้ ให้โชว์ลิงก์ให้พิมพ์เอง
+			box.innerHTML = '<a class="qr-fallback" href="' + appUrl + '">' + pretty + '</a>';
+		}
+	})();
+	</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"75765821606e4577bb446b78f09af89d","r":1}' crossorigin="anonymous"></script>
+</body>
+</html>
